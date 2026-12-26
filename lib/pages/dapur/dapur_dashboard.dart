@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -282,7 +284,7 @@ class _DapurDashboardState extends State<DapurDashboard> {
                             ),
                             const SizedBox(height: 12),
                             DropdownButtonFormField<String>(
-                              value: selectedBaseUnit,
+                              initialValue: selectedBaseUnit,
                               decoration: const InputDecoration(
                                 labelText: 'Satuan Standar (Base Unit)',
                                 helperText:
@@ -392,7 +394,7 @@ class _DapurDashboardState extends State<DapurDashboard> {
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
-                          value: selectedCategory,
+                          initialValue: selectedCategory,
                           decoration: const InputDecoration(
                             labelText: 'Kategori',
                             border: OutlineInputBorder(),
@@ -406,8 +408,9 @@ class _DapurDashboardState extends State<DapurDashboard> {
                               )
                               .toList(),
                           onChanged: (val) {
-                            if (val != null)
+                            if (val != null) {
                               setDialogState(() => selectedCategory = val);
+                            }
                           },
                         ),
                         const SizedBox(height: 12),
@@ -650,7 +653,7 @@ class _DapurDashboardState extends State<DapurDashboard> {
 
                         // 3. DROPDOWN GANTI SATUAN RESEP (BISA DIGANTI BEBAS)
                         DropdownButtonFormField<String>(
-                          value: availableUnits.contains(selectedRecipeUnit)
+                          initialValue: availableUnits.contains(selectedRecipeUnit)
                               ? selectedRecipeUnit
                               : availableUnits.first,
                           decoration: const InputDecoration(
@@ -1051,7 +1054,7 @@ class _DapurDashboardState extends State<DapurDashboard> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value:
+                              initialValue:
                                   [
                                     'Minuman',
                                     'Makanan',

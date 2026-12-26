@@ -78,16 +78,13 @@ Future<UserCredential?> loginWithUsername({
   // Get User Data
   Future<UserModel?> getUserData(String uid) async {
     try {
-      print('DEBUG AuthService: Mengambil data untuk UID: $uid');
       DocumentSnapshot doc = await _firestore.collection('users').doc(uid).get();
 
       if (doc.exists && doc.data() != null) {
-        print('DEBUG AuthService Data: ${doc.data()}');
         return UserModel.fromMap(doc.data() as Map<String, dynamic>, doc.id);
       } else {
-        print('DEBUG AuthService: Dokumen users/$uid tidak ditemukan di Firestore!');
+        return null;
       }
-      return null;
     } catch (e) {
       return null;
     }

@@ -1,3 +1,5 @@
+// ignore_for_file: use_build_context_synchronously, avoid_types_as_parameter_names
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -8,7 +10,7 @@ import '../../models/cart_item_model.dart';
 import '../../models/ingredient_model.dart';
 import '../../services/database_service.dart';
 import '../../services/auth_service.dart';
-import '../kasir/kasir_dashboard.dart';
+import '../kasir/kasir_dashboard.dart' hide CartItemModel;
 
 class CustomerDashboard extends StatefulWidget {
   final bool isGuest;
@@ -259,35 +261,69 @@ Widget _buildMenuTab() {
             itemCount: menus.length,
             itemBuilder: (context, index) {
               final menu = menus[index];
+
+              // HITUNG PERKIRAAN STOK BERDASARKAN BAHAN BAKU
+              final int calculatedStock =
+                  menu.calculateAvailableStock(ingredients, _dbService);
               
-              // HITUNG STOK OTOMATIS BERDASARKAN BAHAN BAKU DAPUR
-              final int calculatedStock = menu.calculateAvailableStock(ingredients, _dbService);
               final bool isOutOfStock = calculatedStock <= 0;
+              final bool isLowStock = calculatedStock > 0 && calculatedStock < 10;
 
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 color: isOutOfStock ? Colors.grey.shade100 : Colors.white,
                 child: ListTile(
                   leading: _buildMenuImage(menu.imageUrl),
-                  title: Text(
-                    menu.name,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      decoration: isOutOfStock ? TextDecoration.lineThrough : null,
-                      color: isOutOfStock ? Colors.grey : Colors.black,
-                    ),
+                  title: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          menu.name,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            decoration:
+                                isOutOfStock ? TextDecoration.lineThrough : null,
+                            color: isOutOfStock ? Colors.grey : Colors.black,
+                          ),
+                        ),
+                      ),
+                      // WARNING BADGE JIKA STOK MENIPIS (< 10)
+                      if (isLowStock)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade100,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.orange),
+                          ),
+                          child: const Text(
+                            'Stok Menipis',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.orange,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                   subtitle: Text(
-                    '${menu.category} • Rp ${menu.price}\nStok Porsi: ${isOutOfStock ? "Habis" : calculatedStock}',
+                    isOutOfStock
+                        ? '${menu.category} • Rp ${menu.price}\nStok Habis'
+                        : '${menu.category} • Rp ${menu.price}',
                     style: TextStyle(
-                      color: isOutOfStock ? Colors.red.shade400 : Colors.grey.shade700,
+                      color: isOutOfStock
+                          ? Colors.red.shade400
+                          : Colors.grey.shade700,
                     ),
                   ),
-                  isThreeLine: true,
+                  isThreeLine: isOutOfStock,
                   trailing: ElevatedButton(
                     onPressed: isOutOfStock ? null : () => _addToCart(menu),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: isOutOfStock ? Colors.grey : Colors.brown,
+                      backgroundColor:
+                          isOutOfStock ? Colors.grey : Colors.brown,
                       foregroundColor: Colors.white,
                     ),
                     child: Text(isOutOfStock ? 'Habis' : 'Pesan'),

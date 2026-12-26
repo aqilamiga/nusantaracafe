@@ -163,9 +163,7 @@ class DatabaseService {
           'paymentStatus': 'paid',
         });
       });
-    } catch (e, stack) {
-      print('ERROR CONFIRM PAYMENT: $e');
-      print('STACK TRACE: $stack');
+    } catch (e) {
       rethrow;
     }
   }
@@ -390,9 +388,7 @@ double convertToStockUnit({
           transaction.update(ingredientRef, {'stock': newStock});
         });
       });
-    } catch (e, stack) {
-      print("ERROR PROCESS ORDER: $e");
-      print("STACK TRACE: $stack");
+    } catch (e) {
       rethrow;
     }
   }

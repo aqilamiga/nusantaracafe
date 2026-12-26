@@ -128,7 +128,7 @@ class _AuthPageState extends State<AuthPage> {
                   'logo.jpg',
                   height: 100,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, _, _) => const Icon(
                     Icons.local_cafe_rounded,
                     size: 80,
                     color: AppTheme.primaryDark,
@@ -262,7 +262,6 @@ class _AuthPageState extends State<AuthPage> {
                         ),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
-                          value: _selectedRole,
                           decoration: InputDecoration(
                             fillColor: AppTheme.fieldBg,
                             filled: true,
